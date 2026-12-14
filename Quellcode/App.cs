@@ -17,8 +17,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Sitz & Steh")]
 [assembly: AssemblyDescription("Dein stündlicher Wechsel zwischen Sitzen und Stehen")]
 [assembly: AssemblyProduct("Sitz & Steh")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace SitzSteh
 {
@@ -117,6 +117,7 @@ namespace SitzSteh
     {
         [DataMember] public bool Sound = true;
         [DataMember] public bool Standing;
+        [DataMember] public bool WindowsNotifications;
         internal static Preferences Load()
         {
             string path = Path.Combine(Program.DataFolder, "Einstellungen.json");
@@ -392,7 +393,17 @@ namespace SitzSteh
                 }
             };
             Controls.Add(autostart);
-            feedback = LabelAt("Schließen blendet die App neben der Uhr aus.", 32, 607, 456, 38, 9, false, Theme.Muted);
+            CheckBox windowsNotifications = new CheckBox { Text = "Windows-Benachrichtigungen verwenden",
+                Checked = preferences.WindowsNotifications, Bounds = new Rectangle(34, 587, 452, 27), ForeColor = Theme.Ink };
+            windowsNotifications.CheckedChanged += delegate
+            {
+                preferences.WindowsNotifications = windowsNotifications.Checked;
+                if (reminder != null) reminder.Close();
+                SetFeedback(windowsNotifications.Checked ? "Erinnerungen erscheinen als Windows-Meldung." : "Erinnerungen erscheinen als App-Karte.");
+                Save();
+            };
+            Controls.Add(windowsNotifications);
+            feedback = LabelAt("Schließen blendet die App neben der Uhr aus.", 32, 627, 456, 33, 9, false, Theme.Muted);
 
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.Items.Add("Sitz && Steh öffnen", null, delegate { ShowMain(); });
@@ -516,21 +527,26 @@ namespace SitzSteh
         private void Notify(bool test)
         {
             Posture target = test ? (rhythm.Current == Posture.Sitting ? Posture.Standing : Posture.Sitting) : rhythm.Current;
-            string title = "Zeit zum " + (target == Posture.Standing ? "Stehen" : "Sitzen");
-            string body = test ? "Das ist eine Test-Erinnerung. Dein Takt läuft unverändert weiter."
-                : "Eine Stunde ist um. Dein nächster Wechsel ist in einer Stunde.";
-            tray.ShowBalloonTip(10000, (test ? "Test: " : "") + title, body, ToolTipIcon.Info);
+            if (reminder != null) reminder.Close();
+            if (preferences.WindowsNotifications)
+            {
+                tray.BalloonTipTitle = (test ? "Test: " : "") + "Zeit zum " + (target == Posture.Standing ? "Stehen" : "Sitzen");
+                tray.BalloonTipText = test ? "Das ist eine Test-Erinnerung. Dein Takt läuft unverändert weiter."
+                    : "Eine Stunde ist um. Dein nächster Wechsel ist in einer Stunde.";
+                tray.BalloonTipIcon = ToolTipIcon.Info;
+                tray.ShowBalloonTip(10000);
+            }
+            else
+            {
+                reminder = new ReminderForm(target, test, SetPosture);
+                reminder.FormClosed += delegate { reminder = null; };
+                reminder.Show();
+            }
             if (preferences.Sound)
             {
                 try { if (player != null) player.Play(); else SystemSounds.Asterisk.Play(); }
                 catch (Exception ex) { Program.Log(ex); }
             }
-            // Also display a quiet, non-activating card with direct confirmation buttons.
-            // Unlike a notification alone, it stays usable when Windows suppresses balloons.
-            if (reminder != null) reminder.Close();
-            reminder = new ReminderForm(target, test, SetPosture);
-            reminder.FormClosed += delegate { reminder = null; };
-            reminder.Show();
             if (test) SetFeedback("Test gesendet. Der aktuelle Takt bleibt erhalten.");
         }
 

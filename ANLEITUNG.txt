@@ -10,8 +10,10 @@ Danach findest du sie im Startmenü unter „Sitz & Steh“ und neben der Uhr
 BEDIENUNG
 • „Ich sitze jetzt“ / „Ich stehe jetzt“ setzt deinen aktuellen Takt und startet
   sofort eine neue volle Stunde. Das geht auch per Rechtsklick aufs Tray-Symbol.
-• Nach einer Stunde: Ton, Windows-Benachrichtigung und eine kleine Karte unten
-  rechts. Nach einer weiteren Stunde kommt die jeweils andere Erinnerung.
+• Nach einer Stunde erscheint eine kleine Erinnerungskarte unten rechts.
+  Nach einer weiteren Stunde kommt die jeweils andere Erinnerung.
+• „Windows-Benachrichtigungen verwenden“ wechselt zur Windows-Meldung.
+  Das Häkchen ist beim ersten Start aus. Die App merkt sich deine Auswahl.
 • Der Takt wechselt automatisch weiter, auch ohne Bestätigung. „Aktueller Takt“
   ist die geplante Haltung; die App erkennt deine tatsächliche Haltung nicht.
 • Bestätigst du einen Wechsel in der Erinnerungskarte, beginnt die Stunde
@@ -44,13 +46,13 @@ keine Internetverbindung und kein Konto.
 Installation und lokale Einstellungen: %LOCALAPPDATA%\SitzSteh
 Autostart: HKCU\Software\Microsoft\Windows\CurrentVersion\Run → SitzSteh
 Eine Startmenü-Verknüpfung wird für den aktuellen Benutzer angelegt.
-Windows kann native Benachrichtigungen über seine Einstellungen unterdrücken;
-die zusätzliche Erinnerungskarte erscheint unabhängig davon, ohne Tastaturfokus
-anzufordern. Sie schließt sich nach 45 Sekunden, die Testkarte nach 12 Sekunden.
+Die App-Karte blendet sich ohne Fokuswechsel ein. Sie schließt sich nach
+45 Sekunden, die Testkarte nach 12 Sekunden. Wenn du Windows-Meldungen
+auswählst, gelten für sie die Benachrichtigungseinstellungen von Windows.
 
 QUELLCODE
 Quellcode\Bauen.ps1 baut die EXE mit dem Windows-C#-Compiler neu.
-Mit -Tests werden zusätzlich 20 Timer- und 15 Oberflächenprüfungen ausgeführt.
+Mit -Tests werden zusätzlich die Timer- und Oberflächenprüfungen ausgeführt.
 Der Ton und das Symbol werden lokal erzeugt und in die EXE eingebettet.
 
 Microsoft-Dokumentation:

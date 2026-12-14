@@ -3,6 +3,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization.Json;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -35,12 +37,22 @@ internal static class UiTests
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        DataContractJsonSerializer serializer = new DataContractJsonSerializer(typeof(Preferences));
+        using (MemoryStream legacy = new MemoryStream(Encoding.UTF8.GetBytes("{\"Sound\":true,\"Standing\":true}")))
+        {
+            Preferences loaded = (Preferences)serializer.ReadObject(legacy);
+            Check(!loaded.WindowsNotifications && loaded.Sound && loaded.Standing, "Existing settings default to the app card");
+        }
         using (EventWaitHandle signal = new EventWaitHandle(false, EventResetMode.AutoReset))
         using (MainForm form = new MainForm(false, true, signal))
         {
             form.Show();
             Application.DoEvents();
-            ((Preferences)Field(form, "preferences")).Sound = false;
+            Preferences preferences = (Preferences)Field(form, "preferences");
+            preferences.Sound = false;
+            NotifyIcon tray = (NotifyIcon)Field(form, "tray");
+            CheckBox windowsNotifications = form.Controls.OfType<CheckBox>().Single(box => box.Text == "Windows-Benachrichtigungen verwenden");
+            Check(!windowsNotifications.Checked, "Windows notifications start unchecked");
             // Simulate the session being available, independent of the test runner's desktop.
             Call(form, "OnSessionSwitch", null, new SessionSwitchEventArgs(SessionSwitchReason.SessionUnlock));
             Application.DoEvents();
@@ -76,7 +88,8 @@ internal static class UiTests
             Call(form, "OnTick", null, EventArgs.Empty);
             Check(rhythm.Current == Posture.Standing, "Due UI timer changes posture");
             ReminderForm reminder = (ReminderForm)Field(form, "reminder");
-            Check(reminder != null && !reminder.IsDisposed, "Due timer displays reminder card");
+            Check(reminder != null && !reminder.IsDisposed && String.IsNullOrEmpty(tray.BalloonTipTitle),
+                "Due timer uses only the app card by default");
             if (args.Length > 0)
             {
                 Directory.CreateDirectory(args[0]);
@@ -93,6 +106,26 @@ internal static class UiTests
             Call(form, "Notify", true);
             Check(rhythm.Current == Posture.Standing && Math.Abs(before - rhythm.Remaining(Now(form))) < 1,
                 "Test reminder preserves running rhythm");
+            Check(Field(form, "reminder") is ReminderForm && String.IsNullOrEmpty(tray.BalloonTipTitle),
+                "Test reminder uses only the app card by default");
+            windowsNotifications.Checked = true;
+            using (MemoryStream saved = new MemoryStream())
+            {
+                serializer.WriteObject(saved, preferences);
+                saved.Position = 0;
+                Check(((Preferences)serializer.ReadObject(saved)).WindowsNotifications, "Windows notification choice is saved");
+            }
+            Call(form, "Notify", true);
+            Check(Field(form, "reminder") == null && tray.BalloonTipTitle == "Test: Zeit zum Sitzen",
+                "Test reminder uses only the Windows notification when selected");
+            rhythm.SetNow(Posture.Standing, Now(form) - Rhythm.Hour);
+            Call(form, "OnTick", null, EventArgs.Empty);
+            Check(Field(form, "reminder") == null && tray.BalloonTipTitle == "Zeit zum Sitzen",
+                "Due timer uses only the Windows notification when selected");
+            windowsNotifications.Checked = false;
+            Call(form, "Notify", true);
+            Check(Field(form, "reminder") is ReminderForm && tray.BalloonTipTitle == "Zeit zum Sitzen",
+                "Clearing the checkbox restores the app card");
             Call(form, "HideToTray");
             Check(!form.Visible && !form.ShowInTaskbar, "Close-to-tray hides main window");
             Call(form, "ShowMain");
