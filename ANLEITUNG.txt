@@ -1,0 +1,58 @@
+SITZ & STEH
+Dein stündlicher Wechsel zwischen Sitzen und Stehen
+
+STARTEN UND INSTALLIEREN
+Installieren.cmd richtet die App für deinen Windows-Benutzer ein, aktiviert
+den Autostart und startet die App im Hintergrund. Administratorrechte sind nicht nötig.
+Danach findest du sie im Startmenü unter „Sitz & Steh“ und neben der Uhr
+(gegebenenfalls im ausgeklappten ^-Bereich).
+
+BEDIENUNG
+• „Ich sitze jetzt“ / „Ich stehe jetzt“ setzt deinen aktuellen Takt und startet
+  sofort eine neue volle Stunde. Das geht auch per Rechtsklick aufs Tray-Symbol.
+• Nach einer Stunde: Ton, Windows-Benachrichtigung und eine kleine Karte unten
+  rechts. Nach einer weiteren Stunde kommt die jeweils andere Erinnerung.
+• Der Takt wechselt automatisch weiter, auch ohne Bestätigung. „Aktueller Takt“
+  ist die geplante Haltung; die App erkennt deine tatsächliche Haltung nicht.
+• Bestätigst du einen Wechsel in der Erinnerungskarte, beginnt die Stunde
+  genau ab deinem Klick. „Schließen“ lässt den Takt unverändert weiterlaufen.
+• „Pause“ hält die Restzeit an, „Fortsetzen“ führt sie weiter.
+• Ein manueller Haltungswechsel beendet auch eine manuelle Pause.
+• Bei Bildschirmsperre, getrennten Sitzungen und Standby wird automatisch
+  pausiert. Danach läuft die Restzeit weiter. Eine manuelle Pause bleibt erhalten.
+• Falls Windows ein Standby-Ereignis nicht zustellt und der Timer länger als
+  30 Sekunden aussetzt, startet beim Zurückkehren eine neue Stunde.
+• „Erinnerung testen“ spielt eine Vorschau ab und verändert den Takt nicht.
+• „Ton“ schaltet den kurzen Zweiklang ein oder aus. Windows-Lautstärke gilt.
+• Beim Neustart der App beginnt eine neue Stunde mit dem zuletzt verwendeten
+  Takt. Eine Pause wird beim Neustart nicht übernommen.
+
+IM HINTERGRUND
+Das X blendet das Hauptfenster aus; der Timer läuft neben der Uhr weiter.
+Ein Klick auf das Symbol öffnet das Fenster. Rechtsklick → „Beenden“ stoppt
+die App für diese Sitzung. Bei der nächsten Windows-Anmeldung startet sie
+mit aktiviertem Autostart wieder unsichtbar neben der Uhr.
+
+AUTOSTART UND ENTFERNEN
+Die Checkbox „Bei Windows-Anmeldung starten“ schaltet den Autostart um.
+Entfernen.cmd deinstalliert die App samt Autostart und Einstellungen.
+Die entpackten Installationsdateien bleiben erhalten.
+
+TECHNIK
+Windows-App für .NET Framework 4.8 oder neuer. Der laufende Timer braucht
+keine Internetverbindung und kein Konto.
+Installation und lokale Einstellungen: %LOCALAPPDATA%\SitzSteh
+Autostart: HKCU\Software\Microsoft\Windows\CurrentVersion\Run → SitzSteh
+Eine Startmenü-Verknüpfung wird für den aktuellen Benutzer angelegt.
+Windows kann native Benachrichtigungen über seine Einstellungen unterdrücken;
+die zusätzliche Erinnerungskarte erscheint unabhängig davon, ohne Tastaturfokus
+anzufordern. Sie schließt sich nach 45 Sekunden, die Testkarte nach 12 Sekunden.
+
+QUELLCODE
+Quellcode\Bauen.ps1 baut die EXE mit dem Windows-C#-Compiler neu.
+Mit -Tests werden zusätzlich 20 Timer- und 15 Oberflächenprüfungen ausgeführt.
+Der Ton und das Symbol werden lokal erzeugt und in die EXE eingebettet.
+
+Microsoft-Dokumentation:
+https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon.showballoontip
+https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys
